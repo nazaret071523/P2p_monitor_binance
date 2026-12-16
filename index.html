@@ -1879,7 +1879,12 @@
     }
 
     function getFrontendPlan() {
+      // La cuenta maestra del creador conserva acceso VIP en la interfaz,
+      // aunque su plan comercial almacenado siga siendo FREE.
+      if (window.venbotUser?.is_creator || window.venbotUser?.is_developer) return 'VIP';
       if (window.venbotEntitlements?.launch_mode?.enabled) return 'VIP';
+      const effective = String(window.venbotEntitlements?.access_plan || '').toUpperCase();
+      if (['FREE','PREMIUM','VIP'].includes(effective)) return effective;
       const raw = String(window.venbotUser?.plan || window.venbotEntitlements?.plan || 'FREE').toUpperCase();
       return ['FREE','PREMIUM','VIP'].includes(raw) ? raw : 'FREE';
     }
@@ -1946,17 +1951,20 @@
     let selectedP2PHorizon = '1h';
 
     function selectP2PHorizon(horizon) {
-      const next = ['1h','3h','7h','24h'].includes(horizon) ? horizon : '1h';
+      const next = ['1h','3h','7h','24h'].includes(String(horizon).toLowerCase())
+        ? String(horizon).toLowerCase()
+        : '1h';
       if (!allowedP2PHorizons().includes(next)) {
         selectedP2PHorizon = preferredP2PHorizon();
-        requestAnimationFrame(() => renderP2PHorizon());
+        renderP2PHorizon();
+        if (marketState.analysis) renderAIIndicators();
         return;
       }
-      if (next === selectedP2PHorizon) return;
       selectedP2PHorizon = next;
-      // Cambio local: no hace una nueva petición ni recalcula Quant.
-      // Se actualiza el botón y el panel en el mismo frame.
-      requestAnimationFrame(() => renderP2PHorizon());
+      // El selector es local: no necesita una petición ni recalcular Quant.
+      // Repinta tanto la tarjeta detallada como los indicadores/narrativa.
+      if (marketState.analysis) renderAIIndicators();
+      else renderP2PHorizon();
     }
 
     function getP2PProjection(analysis, horizon) {
@@ -1987,7 +1995,10 @@
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         btn.className = `p2p-horizon-btn focus-ring px-2.5 py-1 rounded-lg text-[10px] font-bold ${active ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-300' : 'bg-slate-900/70 border border-slate-700 text-slate-400'}`;
       });
-      if (!q) { detail.textContent = 'Este horizonte aún no tiene datos suficientes para proyectar.'; return; }
+      if (!q || typeof q !== 'object' || Object.keys(q).length === 0) {
+        detail.textContent = `El horizonte ${selectedP2PHorizon.toUpperCase()} todavía no tiene una proyección válida. Venbot conservará los datos reales y no inventará valores.`;
+        return;
+      }
       const moneySafe = value => value === null || value === undefined || !Number.isFinite(Number(value)) ? 'n/d' : money(Number(value));
       const change = Number(q.cambio_pct);
       const sign = Number.isFinite(change) && change >= 0 ? '+' : '';
