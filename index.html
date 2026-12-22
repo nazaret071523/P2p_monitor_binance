@@ -4,18 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#070a11">
-  <meta name="description" content="Venbot: consulta y análisis del mercado P2P USDT/VES, tasas oficiales publicadas por el BCV y herramientas de análisis.">
+  <meta name="description" content="VenbotQuants: información y análisis de mercados P2P USDT/VES y Spot, tasas oficiales y herramientas de consulta.">
 
   <!-- API pública de Venbot en Contabo. Cambia esta URL solo si cambia el backend. -->
   <meta name="venbot-api" content="https://venbot-quants.duckdns.org">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/venbot-192.png">
-  <link rel="apple-touch-icon" href="/icons/venbot-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/venbot-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Venbot">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
   <!-- AdSense permanece bloqueado hasta aprobación del sitio, CMP certificada y slots reales. -->
   <script src="/venbot-ads-config.js"></script>
   <script src="/venbot-ads-loader.js"></script>
 
-  <title>Venbot · USDT/VES</title>
+  <title>VenbotQuants · Mercados cripto</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/luxon@3"></script>
@@ -1118,6 +1123,7 @@
         </div>
         <div class="p-2 space-y-1">
           <button type="button" onclick="toggleTheme(); closeInfoMenu()" class="menu-link w-full text-left px-3 py-3 rounded-xl text-sm font-semibold flex items-center gap-3"><i id="theme-menu-icon" class="fa-solid fa-sun text-amber-300 w-5"></i><span id="theme-menu-label">Cambiar a tema claro</span></button>
+          <button type="button" onclick="openVenbotInstall(); closeInfoMenu()" class="menu-link w-full text-left px-3 py-3 rounded-xl text-sm font-semibold flex items-center gap-3 border border-cyan-500/20 bg-cyan-500/5 text-cyan-200"><i class="fa-solid fa-download text-cyan-300 w-5"></i><span>Instalar Venbot en mi teléfono</span></button>
           <div class="px-3 py-2 text-[9px] uppercase tracking-[.16em] font-black text-slate-500">Ayuda y legal</div>
           <a class="menu-link block px-3 py-3 rounded-xl text-sm font-semibold" href="#" onclick="window.open('privacy.html', '_blank'); return false;"><i class="fa-solid fa-shield-halved text-emerald-400 w-5 mr-2"></i>Política de privacidad</a>
           <a class="menu-link block px-3 py-3 rounded-xl text-sm font-semibold" href="#" onclick="window.open('terms.html', '_blank'); return false;"><i class="fa-solid fa-file-contract text-sky-400 w-5 mr-2"></i>Términos de uso</a>
@@ -1130,6 +1136,39 @@
           <button type="button" onclick="alert('Usuarios activos: ' + (document.getElementById('online-count')?.textContent || '--'))" class="menu-link w-full text-left px-3 py-3 rounded-xl text-sm font-semibold"><i class="fa-solid fa-users text-sky-400 w-5 mr-2"></i>Usuarios en línea: <span id="menu-online-count">--</span></button>
         </div>
         <div class="p-3 border-t border-slate-800 text-[9px] text-slate-500 leading-relaxed">Venbot no solicita claves de Binance ni custodia fondos. Los análisis son informativos.</div>
+      </div>
+    </div>
+
+
+    <div id="pwaInstallModal" class="hidden fixed inset-0 z-[95] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pwa-install-title" onclick="if(event.target===this) closeVenbotInstall()">
+      <div class="glass-card w-full max-w-sm rounded-2xl border border-cyan-500/30 p-5 shadow-2xl space-y-4 fade-up">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-3">
+            <img src="/icons/venbot-192.png" alt="" width="42" height="42" class="rounded-xl">
+            <div><h3 id="pwa-install-title" class="font-extrabold text-sm text-white">Instala Venbot</h3><p class="text-[10px] text-slate-400">Acceso directo desde tu pantalla de inicio</p></div>
+          </div>
+          <button type="button" onclick="closeVenbotInstall()" aria-label="Cerrar" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="pwa-install-android" class="hidden space-y-3">
+          <p class="text-xs text-slate-300 leading-relaxed">Instala Venbot como aplicación web. Se abrirá en una ventana propia y podrás acceder desde el icono de tu teléfono.</p>
+          <button id="pwa-install-now" type="button" onclick="installVenbotNow()" class="w-full rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-sm px-4 py-3"><i class="fa-solid fa-download mr-2"></i>Instalar ahora</button>
+          <p id="pwa-install-android-help" class="text-[10px] text-slate-500">Si no aparece el botón de instalación, abre el menú ⋮ de Chrome y selecciona «Instalar aplicación» o «Añadir a pantalla de inicio».</p>
+        </div>
+        <div id="pwa-install-ios" class="hidden space-y-3">
+          <p class="text-xs text-slate-300 leading-relaxed">En iPhone o iPad, abre esta página con <strong class="text-white">Safari</strong> y sigue estos pasos:</p>
+          <ol class="list-decimal pl-5 space-y-2 text-xs text-slate-300">
+            <li>Toca el botón <strong class="text-white">Compartir</strong> (cuadrado con flecha hacia arriba).</li>
+            <li>Desliza el menú y selecciona <strong class="text-white">Añadir a pantalla de inicio</strong>.</li>
+            <li>Activa <strong class="text-white">Abrir como app web</strong> si aparece esa opción.</li>
+            <li>Confirma con <strong class="text-white">Añadir</strong>.</li>
+          </ol>
+          <p class="text-[10px] text-slate-500">Si abriste Venbot desde WhatsApp, Instagram u otra aplicación, primero elige «Abrir en Safari».</p>
+        </div>
+        <div id="pwa-install-other" class="hidden space-y-2">
+          <p class="text-xs text-slate-300 leading-relaxed">Abre Venbot en Chrome, Edge o un navegador compatible y utiliza su menú para seleccionar «Instalar aplicación» o «Añadir a pantalla de inicio».</p>
+        </div>
+        <div id="pwa-install-done" class="hidden rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs text-emerald-200"><i class="fa-solid fa-circle-check mr-2"></i>Venbot ya está instalada en este dispositivo.</div>
+        <p class="text-[9px] leading-relaxed text-slate-500">La instalación no requiere descargar desde una tienda. Se utiliza la web oficial de Venbot y los datos en tiempo real requieren conexión a Internet.</p>
       </div>
     </div>
 
@@ -1892,8 +1931,9 @@
     // AdSense solo se habilita después de aprobar el sitio, configurar CMP
     // certificada y cargar IDs reales de unidades. PREMIUM/VIP permanecen sin anuncios.
     function getAdvertisingPlan() {
-      const raw = String(window.venbotUser?.plan || window.venbotEntitlements?.plan || 'FREE').toUpperCase();
-      return ['FREE','PREMIUM','VIP'].includes(raw) ? raw : 'FREE';
+      // Reuse the effective entitlement (including creator/developer and launch mode)
+      // so VIP identities never receive FREE advertising by mistake.
+      return getFrontendPlan();
     }
     function applyVenbotAdPolicy() {
       const plan = getAdvertisingPlan();
@@ -4369,10 +4409,11 @@ window.venbotOpenAdvancedDirect=function(){
 };
 </script>
 
+  <script src="/venbot-pwa-install.js" defer></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js', { scope: '/' })
+        navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
           .catch(err => console.warn('Venbot PWA: service worker no disponible', err));
       }, { once: true });
     }
